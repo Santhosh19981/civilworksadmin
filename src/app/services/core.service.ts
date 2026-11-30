@@ -45,6 +45,14 @@ export class CoreService {
         return this.http.post<any>(`${environment.apiUrl}/${key}/admin`, item);
     }
 
+    getItem(key: string, id: any): Observable<any> {
+        return this.http.get<any>(`${environment.apiUrl}/${key}/${id}`).pipe(map((res: any) => res.data));
+    }
+
+    updateOrderStatus(id: any, status: string): Observable<any> {
+        return this.http.put<any>(`${environment.apiUrl}/orders/admin/${id}/status`, { status });
+    }
+
     updateItem(key: string, id: any, updates: any): Observable<any> {
         return this.http.put<any>(`${environment.apiUrl}/${key}/admin/${id}`, updates);
     }

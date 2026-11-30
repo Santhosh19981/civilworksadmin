@@ -74,7 +74,7 @@ export class VendorFormComponent implements OnInit {
     }
 
     loadVendorDetails(id: any) {
-        this.core.getData('vendors', 1, 100, { all: true }).subscribe({
+        this.core.getData('vendors/admin', 1, 100, { all: true }).subscribe({
             next: (res) => {
                 const found = (res.data || []).find((v: any) => v.id == id);
                 if (found) {

@@ -66,7 +66,7 @@ export class VendorListComponent implements OnInit {
             params.search = this.searchQuery;
         }
 
-        this.core.getData('vendors', page, 10, params).subscribe({
+        this.core.getData('vendors/admin', page, 10, params).subscribe({
             next: (res) => {
                 this.vendors = (res.data || []).sort((a: any, b: any) => Number(a.id) - Number(b.id));
                 this.pagination = res.pagination || { total: this.vendors.length, page: 1, limit: 10, totalPages: 1 };
