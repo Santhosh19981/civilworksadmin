@@ -27,6 +27,7 @@ export class CoreService {
     getData(key: string, page: number = 1, limit: number = 10, filters: any = {}): Observable<any> {
         let endpoint = key;
         if (key === 'customers') endpoint = 'users?role=customer';
+        if (key === 'payments') endpoint = 'admin/payments';
 
         let url = `${environment.apiUrl}/${endpoint}`;
         const separator = url.includes('?') ? '&' : '?';
@@ -67,6 +68,15 @@ export class CoreService {
 
     updateSettings(data: any): Observable<any> {
         return this.http.put(`${environment.apiUrl}/admin/settings`, data);
+    }
+
+    // Plus Membership plan (price, duration, hero + checkout texts)
+    getMembershipPlan(): Observable<any> {
+        return this.http.get(`${environment.apiUrl}/membership/plan`).pipe(map((res: any) => res.data));
+    }
+
+    updateMembershipPlan(plan: any): Observable<any> {
+        return this.http.put(`${environment.apiUrl}/admin/membership/plan`, plan).pipe(map((res: any) => res.data));
     }
 
     uploadImage(file: File | Blob): Observable<any> {
