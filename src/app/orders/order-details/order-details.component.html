@@ -13,6 +13,9 @@
       }" class="px-4 py-1 rounded-full text-xs font-bold uppercase tracking-widest border">
                 {{order.orderStatus}}
             </span>
+            <span *ngIf="order.created_at || order.createdAt" class="text-sm font-semibold text-gray-500">
+                🕒 Placed on {{ (order.created_at || order.createdAt) | date:'dd MMM yyyy, h:mm a' }}
+            </span>
         </div>
         <div class="flex items-center gap-3">
             <span *ngIf="statusMessage" class="text-sm font-bold"
