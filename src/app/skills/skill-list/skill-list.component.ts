@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 import { environment } from '../../../environments/environment';
 
@@ -31,10 +32,15 @@ export class SkillListComponent implements OnInit {
         status: 'active'
     };
 
-    constructor(private core: CoreService) { }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     ngOnInit() {
-        this.loadSkills();
+        // ?search=... from the header's global search (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchQuery = term;
+            this.loadSkills(1);
+        });
     }
 
     loadSkills(page: number = 1) {

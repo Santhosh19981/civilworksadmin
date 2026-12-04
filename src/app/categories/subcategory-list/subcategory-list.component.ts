@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 import { environment } from '../../../environments/environment';
 
@@ -31,11 +32,16 @@ export class SubcategoryListComponent implements OnInit {
         is_editable_order: false
     };
 
-    constructor(private core: CoreService) { }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     ngOnInit() {
-        this.loadSubcategories();
         this.loadCategories();
+        // ?search=... from the header's global search (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchTerm = term;
+            this.loadSubcategories(1);
+        });
     }
 
     loadSubcategories(page: number = 1) {

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 
 @Component({
@@ -45,11 +46,16 @@ export class AdvertisementListComponent implements OnInit {
         { label: 'Cart Page', value: '/cart' }
     ];
 
-    constructor(private core: CoreService) { }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     ngOnInit(): void {
         this.loadMainCategories();
-        this.loadAdvertisements();
+        // ?search=... from the header's global search (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchQuery = term;
+            if (this.advertisements.length) this.applySearchFilter(); else this.loadAdvertisements();
+        });
     }
 
     loadMainCategories(): void {

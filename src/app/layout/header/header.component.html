@@ -26,25 +26,78 @@
 
     <div class="flex items-center gap-6">
         <!-- Quick Actions -->
-        <div class="hidden sm:flex items-center gap-2 pr-6 border-r border-gray-100">
-            <button class="p-2 text-gray-400 hover:text-navy hover:bg-navy/5 rounded-lg transition-all"
-                title="Global Search">
+        <div class="flex items-center gap-2 pr-3 sm:pr-6 border-r border-gray-100">
+            <!-- Global search (not shown on the dashboard) -->
+            <button *ngIf="!onDashboard" type="button" (click)="openSearch()"
+                class="p-2 text-gray-400 hover:text-navy hover:bg-navy/5 rounded-lg transition-all"
+                title="Search all modules (Ctrl+K)">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
                     stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                 </svg>
             </button>
-            <button class="p-2 text-gray-400 hover:text-navy hover:bg-navy/5 rounded-lg transition-all relative"
-                title="Notifications">
-                <span
-                    class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white animate-pulse"></span>
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
-                    stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                        d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                </svg>
-            </button>
+
+            <!-- Notifications -->
+            <div class="relative notif-wrap">
+                <button type="button" (click)="toggleNotifications($event)"
+                    class="p-2 text-gray-400 hover:text-navy hover:bg-navy/5 rounded-lg transition-all relative"
+                    [class.text-navy]="notifOpen" title="Notifications">
+                    <span *ngIf="unreadCount > 0"
+                        class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 bg-red-500 text-white text-[9px] font-black rounded-full border-2 border-white flex items-center justify-center leading-none">
+                        {{ unreadCount > 9 ? '9+' : unreadCount }}
+                    </span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+                    </svg>
+                </button>
+
+                <div *ngIf="notifOpen"
+                    class="absolute right-0 top-full mt-3 w-[22rem] max-w-[calc(100vw-2rem)] bg-white rounded-2xl shadow-2xl border border-gray-100 z-50 overflow-hidden">
+                    <div class="flex items-center justify-between px-5 py-4 border-b border-gray-50">
+                        <div>
+                            <p class="text-sm font-black text-navy">Notifications</p>
+                            <p class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                {{ unreadCount ? unreadCount + ' new' : 'All caught up' }}
+                            </p>
+                        </div>
+                        <button *ngIf="unreadCount > 0" type="button" (click)="markAllRead()"
+                            class="text-[10px] font-black text-gold uppercase tracking-widest hover:text-navy transition-colors">
+                            Mark all read
+                        </button>
+                    </div>
+
+                    <div class="max-h-[26rem] overflow-y-auto">
+                        <div *ngIf="notifLoading && !notifications.length" class="p-8 text-center text-xs font-bold text-gray-400">
+                            Loading...
+                        </div>
+                        <div *ngIf="!notifLoading && !notifications.length" class="p-10 text-center">
+                            <p class="text-xs font-black text-navy">No notifications yet</p>
+                            <p class="text-[10px] text-gray-400 mt-1">New orders, vendor responses, payments and sign-ups will show up here.</p>
+                        </div>
+                        <button type="button" *ngFor="let n of notifications" (click)="openNotification(n)"
+                            class="w-full text-left flex gap-3 px-5 py-3.5 border-b border-gray-50 hover:bg-gray-50 transition-colors"
+                            [ngClass]="{ 'bg-gold/5': isUnread(n) }">
+                            <span [class]="notifIcon(n.kind).cls"
+                                class="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" [attr.d]="notifIcon(n.kind).d" />
+                                </svg>
+                            </span>
+                            <span class="flex-1 min-w-0">
+                                <span class="flex items-start justify-between gap-2">
+                                    <span class="text-xs font-black text-navy leading-snug">{{ n.title }}</span>
+                                    <span *ngIf="isUnread(n)" class="w-2 h-2 mt-1 rounded-full bg-red-500 flex-shrink-0"></span>
+                                </span>
+                                <span class="block text-[11px] text-gray-500 leading-snug mt-0.5">{{ n.message }}</span>
+                                <span class="block text-[10px] font-bold text-gray-300 uppercase tracking-wider mt-1">{{ timeAgo(n.created_at) }}</span>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
         <!-- User Profile -->
@@ -67,3 +120,61 @@
         </div>
     </div>
 </header>
+
+<!-- Global search across all admin modules -->
+<div *ngIf="searchOpen" class="fixed inset-0 z-[150] bg-navy/60 backdrop-blur-sm flex items-start justify-center p-4 pt-[10vh]"
+    (click)="closeSearch()">
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-gray-100 overflow-hidden" (click)="$event.stopPropagation()">
+        <div class="flex items-center gap-3 px-6 py-4 border-b border-gray-100">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input #searchInput type="text" [(ngModel)]="searchQuery" (input)="onSearchInput()" (keydown)="onSearchKey($event)"
+                placeholder="Search orders, customers, products, vendors, categories, payments..."
+                class="flex-1 py-2 text-sm font-bold text-navy placeholder:text-gray-300 outline-none bg-transparent" autocomplete="off">
+            <svg *ngIf="searching" class="animate-spin h-4 w-4 text-gold" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+            </svg>
+            <button type="button" (click)="closeSearch()"
+                class="px-2 py-1 text-[10px] font-black text-gray-400 border border-gray-200 rounded-md hover:text-navy">ESC</button>
+        </div>
+
+        <div class="max-h-[60vh] overflow-y-auto">
+            <div *ngIf="searchQuery.trim().length < 2" class="px-6 py-10 text-center">
+                <p class="text-xs font-black text-navy">Search across every module</p>
+                <p class="text-[11px] text-gray-400 mt-1">Type at least 2 characters: an order number, customer name or mobile, product, vendor, category, unit, skill, ad or payment ID.</p>
+            </div>
+
+            <div *ngIf="searchQuery.trim().length >= 2 && !searching && !searchGroups.length" class="px-6 py-10 text-center">
+                <p class="text-xs font-black text-navy">No results for "{{ searchQuery.trim() }}"</p>
+                <p class="text-[11px] text-gray-400 mt-1">Try a shorter word, a mobile number or an order number.</p>
+            </div>
+
+            <div *ngFor="let g of searchGroups" class="py-2">
+                <p class="px-6 pt-2 pb-1 text-[10px] font-black text-navy/40 uppercase tracking-[0.2em]">{{ g.label }}</p>
+                <button type="button" *ngFor="let item of g.items" (click)="openResult(item)" (mouseenter)="activeIndex = indexOf(item)"
+                    [attr.data-active]="indexOf(item) === activeIndex"
+                    [class.bg-navy]="indexOf(item) === activeIndex"
+                    class="w-full text-left px-6 py-2.5 flex items-center justify-between gap-4 transition-colors group">
+                    <span class="min-w-0">
+                        <span class="block text-sm font-black truncate"
+                            [class.text-white]="indexOf(item) === activeIndex" [class.text-navy]="indexOf(item) !== activeIndex">{{ item.title }}</span>
+                        <span class="block text-[11px] truncate"
+                            [ngClass]="indexOf(item) === activeIndex ? 'text-white/70' : 'text-gray-400'">{{ item.subtitle }}</span>
+                    </span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 flex-shrink-0" [class.text-gold]="indexOf(item) === activeIndex"
+                        [class.text-gray-300]="indexOf(item) !== activeIndex" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <div class="px-6 py-3 border-t border-gray-50 flex items-center gap-4 text-[10px] font-bold text-gray-400">
+            <span><b class="text-navy">↑ ↓</b> to move</span>
+            <span><b class="text-navy">Enter</b> to open</span>
+            <span><b class="text-navy">Ctrl K</b> to search from any page</span>
+        </div>
+    </div>
+</div>

@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 
 @Component({
@@ -100,10 +101,15 @@ export class UnitListComponent implements OnInit {
         }
     }
 
-    constructor(private core: CoreService) { }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     ngOnInit() {
-        this.loadUnits();
+        // ?search=... from the header's global search (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchQuery = term;
+            if (this.units.length) this.applyFilters(); else this.loadUnits();
+        });
     }
 
     loadUnits(page: number = 1) {

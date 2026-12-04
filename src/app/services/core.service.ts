@@ -35,7 +35,7 @@ export class CoreService {
 
         for (const [key, value] of Object.entries(filters)) {
             if (value !== undefined && value !== null && value !== '') {
-                url += `&${key}=${value}`;
+                url += `&${key}=${encodeURIComponent(String(value))}`;
             }
         }
 
@@ -77,6 +77,15 @@ export class CoreService {
 
     updateMembershipPlan(plan: any): Observable<any> {
         return this.http.put(`${environment.apiUrl}/admin/membership/plan`, plan).pipe(map((res: any) => res.data));
+    }
+
+    // Header tools: notification bell feed and global search across modules
+    getAdminNotifications(): Observable<any[]> {
+        return this.http.get(`${environment.apiUrl}/admin/notifications`).pipe(map((res: any) => res.data || []));
+    }
+
+    globalSearch(q: string): Observable<any[]> {
+        return this.http.get(`${environment.apiUrl}/admin/search`, { params: { q } }).pipe(map((res: any) => res.data || []));
     }
 
     uploadImage(file: File | Blob): Observable<any> {

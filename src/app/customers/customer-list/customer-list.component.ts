@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 import { Observable } from 'rxjs';
 import { environment } from '../../../environments/environment';
@@ -25,9 +26,7 @@ export class CustomerListComponent implements OnInit {
         totalPages: 0
     };
 
-    constructor(private core: CoreService) {
-        this.loadCustomers();
-    }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     loadCustomers(page: number = 1) {
         this.loading = true;
@@ -59,7 +58,14 @@ export class CustomerListComponent implements OnInit {
         this.loadCustomers(page);
     }
 
-    ngOnInit() { }
+    ngOnInit() {
+        // ?search=... from the header's global search / notifications (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchTerm = term;
+            this.loadCustomers(1);
+        });
+    }
 
     /** 'active' | 'expired' | 'none' for the Plus badge. */
     membershipState(c: any): 'active' | 'expired' | 'none' {

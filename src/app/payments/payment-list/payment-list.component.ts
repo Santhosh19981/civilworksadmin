@@ -1,4 +1,5 @@
 import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 import { Observable } from 'rxjs';
 declare var Chart: any;
@@ -23,9 +24,7 @@ export class PaymentListComponent implements OnInit, AfterViewInit {
         totalPages: 0
     };
 
-    constructor(private core: CoreService) {
-        this.loadPayments();
-    }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     loadPayments(page: number = 1) {
         this.core.getData('payments', page, this.pagination?.limit || 10, { search: this.searchTerm.trim(), type: this.typeFilter }).subscribe({
@@ -59,7 +58,14 @@ export class PaymentListComponent implements OnInit, AfterViewInit {
         this.loadPayments(page);
     }
 
-    ngOnInit() { }
+    ngOnInit() {
+        // ?search=... from the header's global search (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchTerm = term;
+            this.loadPayments(1);
+        });
+    }
 
     ngAfterViewInit() {
         new Chart('revenueTrendChart', {

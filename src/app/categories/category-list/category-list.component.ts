@@ -1,4 +1,5 @@
 import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import { CoreService } from '../../services/core.service';
 
 @Component({
@@ -31,11 +32,16 @@ export class CategoryListComponent implements OnInit {
         return this.iconMap[name] || 'M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10';
     }
 
-    constructor(private core: CoreService) { }
+    constructor(private core: CoreService, private route: ActivatedRoute) { }
 
     ngOnInit() {
-        this.loadCategories();
         this.loadMainCategories();
+        // ?search=... from the header's global search (also when already on this page)
+        this.route.queryParamMap.subscribe(params => {
+            const term = params.get('search');
+            if (term !== null) this.searchTerm = term;
+            this.loadCategories(1);
+        });
     }
 
     loadCategories(page: number = 1) {
